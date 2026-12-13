@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alpha Prod</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+:root{--bg:#F5F0D7;--sand:#CFC7BC;--mist:#CFCAC6;--sage:#9E9F8D;--stone:#969587;--ink:#1c1c1a}
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.6 Jost,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.1}
+nav{background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:12px 5vw;position:sticky;top:0;z-index:5}
+nav a{color:var(--bg);text-decoration:none;margin-left:22px;font-size:15px}
+.brand{display:flex;align-items:center;gap:10px;font:600 24px 'Cormorant Garamond',serif}
+.brand img{height:38px}
+.hero{position:relative;height:78vh;min-height:380px;background:var(--stone);overflow:hidden}
+.hero .s{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1s}
+.hero .s.on{opacity:1}
+.hero .t{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:6vw;background:linear-gradient(transparent 40%,rgba(28,28,26,.75));color:var(--bg)}
+.hero h1{font-size:clamp(44px,9vw,104px)}
+.hero p{max-width:34ch;margin-top:10px}
+.btn{display:inline-block;margin-top:18px;background:var(--bg);color:var(--ink);padding:12px 26px;text-decoration:none;border:0;font:500 16px Jost;cursor:pointer;width:fit-content}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+section{padding:72px 5vw}
+section h2{font-size:clamp(34px,5vw,56px);margin-bottom:28px}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
+.pack{background:var(--mist);padding:30px;display:flex;flex-direction:column}
+.pack:nth-child(2){background:var(--ink);color:var(--bg)}
+.pack h3{font-size:34px}.pack .p{font:600 44px 'Cormorant Garamond',serif;margin:8px 0 14px}
+.pack ul{list-style:none;padding:0;flex:1}.pack li{padding:7px 0;border-top:1px solid var(--stone)}
+.pack .btn{background:var(--ink);color:var(--bg)}.pack:nth-child(2) .btn{background:var(--bg);color:var(--ink)}
+.gal{columns:3 220px;gap:12px}.gal img{width:100%;margin-bottom:12px;display:block}
+.alt{background:var(--sand)}
+form{display:grid;gap:12px;max-width:460px}
+input,select{padding:12px;border:1px solid var(--stone);background:var(--bg);font:inherit}
+.empty{color:var(--stone)}
+footer{background:var(--ink);color:var(--bg);padding:36px 5vw;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:var(--bg)}
+@media(prefers-reduced-motion:reduce){.hero .s{transition:none}}
+</style></head><body>
+<nav><div class="brand"><img id="lg" alt="" hidden><span id="nm">Alpha Prod</span></div>
+<div><a href="#packs">Packs</a><a href="#galerie">Galerie</a><a href="#reserver">Réserver</a></div></nav>
+<header class="hero" id="hero"><div class="t"><h1 id="h1"></h1><p id="tg"></p><a class="btn" href="#reserver">Réserver mon shooting</a></div></header>
+<section id="packs"><h2>Nos packs mariage</h2><div class="packs" id="pk"></div></section>
+<section id="galerie" class="alt"><h2>Galerie</h2><div class="gal" id="gl"></div></section>
+<section id="reserver"><h2>Réserver</h2>
+<form id="f"><input id="fn" placeholder="Votre nom" required><input id="ft" type="tel" placeholder="Votre numéro" required>
+<input id="fd" type="date" required><select id="fp"></select><button class="btn" style="background:var(--ink);color:var(--bg)">Envoyer la demande</button>
+<p class="empty">Votre demande s'ouvre dans WhatsApp. Nous confirmons par téléphone.</p></form></section>
+<footer><span id="ph"></span><span id="ig"></span></footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
+document.title=D.name;$('nm').textContent=D.name;$('h1').textContent=D.name;$('tg').textContent=D.tagline;
+if(D.logo){$('lg').src=D.logo;$('lg').hidden=false}
+const h=$('hero');(D.hero||[]).forEach((u,i)=>{const d=document.createElement('div');d.className='s'+(i?'':' on');d.style.backgroundImage=`url("${u}")`;h.prepend(d)});
+const sl=h.querySelectorAll('.s');if(sl.length>1){let i=0;setInterval(()=>{sl[i].classList.remove('on');i=(i+1)%sl.length;sl[i].classList.add('on')},5000)}
+$('pk').innerHTML=D.packs.map(p=>`<div class="pack"><h3>${esc(p.name)}</h3><div class="p">${esc(p.price)} DT</div><ul>${p.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul><a class="btn" href="#reserver">Choisir</a></div>`).join('');
+$('gl').innerHTML=(D.gallery||[]).map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')||'<p class="empty">Bientôt disponible.</p>';
+$('fp').innerHTML=D.packs.map(p=>`<option>${esc(p.name)} (${esc(p.price)} DT)</option>`).join('');
+$('ph').innerHTML=`Tél: <a href="tel:${esc(D.phone)}">${esc(D.phone)}</a>`;
+if(D.instagram)$('ig').innerHTML=`<a href="${esc(D.instagram)}">Instagram</a>`;
+$('f').onsubmit=e=>{e.preventDefault();const m=`Bonjour, je veux réserver ${$('fp').value} le ${$('fd').value}. Nom: ${$('fn').value}, tél: ${$('ft').value}`;
+open(`https://wa.me/216${D.phone}?text=${encodeURIComponent(m)}`,'_blank')};
+});
+</script></body></html>
